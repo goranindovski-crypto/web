@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Ultrasound</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚕️</text></svg>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css">
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        * { scrollbar-width: thin; scrollbar-color: #cbd5e1 #f8fafc; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            color: #334155;
+            line-height: 1.5;
+            margin: 0;
+            padding: 20px;
+            overflow-y: scroll;
+            font-size: 16px;
+        }
+
+        .container {
+            max-width: 980px;
+            margin: auto;
+        }
+
+        /* ----------------------------------------- */
+        /* HEADER (IDENTICAL METRICS ACROSS ALL PAGES) */
+        /* ----------------------------------------- */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h2 {
+            margin: 0;
+            color: #0f172a;
+            font-size: 25px;
+            line-height: 1.25;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-bar {
+            margin-top: 8px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .header-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            height: 28px;
+            min-width: 92px;
+            padding: 0 14px;
+            border-radius: 20px;
+            font-size: 0.82em;
+            font-weight: 600;
+            text-decoration: none;
+            background: #ffffff;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            transition: all 0.18s ease;
+            white-space: nowrap;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .pill-back i {
+            color: #64748b;
+            font-size: 1.15em;
+            line-height: 1;
+            transition: color 0.18s ease;
+        }
+
+        .pill-back:hover {
+            background: #f1f5f9;
+            border-color: #64748b;
+            color: #1e293b;
+            transform: translateY(-1px);
+        }
+
+        .pill-back:hover i {
+            color: #334155;
+        }
+
+        /* ----------------------------------------- */
+        /* TIMELINE & SCAN CARDS                     */
+        /* ----------------------------------------- */
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .timeline-item {
+            background: #ffffff;
+            padding: 22px 24px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+        }
+
+        .type-scan { border-top: 5px solid #8b5cf6; }
+        .type-scan .title-badge { background: #8b5cf6; }
+        .type-scan .title { color: #7c3aed; }
+
+        .record-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: nowrap;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .title-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 0.9em;
+            flex-shrink: 0;
+        }
+
+        .title {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+            line-height: 1.25;
+        }
+
+        .date {
+            font-size: 12px;
+            color: #475569;
+            font-weight: 600;
+            background: #f1f5f9;
+            padding: 5px 12px;
+            border-radius: 20px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .general-findings p { margin: 0 0 10px 0; font-size: 0.96em; color: #334155; }
+        .general-findings p:last-child { margin-bottom: 0; }
+        .general-findings strong { color: #0f172a; }
+
+        .detail-breakdown { margin-top: 20px; }
+        .detail-block { background: #f8fafc; border-left: 4px solid #8b5cf6; padding: 15px 18px; margin-bottom: 14px; border-radius: 0 8px 8px 0; font-size: 0.93em; }
+        .detail-block:last-child { margin-bottom: 0; }
+        .detail-block .block-title { color: #0f172a; display: inline-block; margin-bottom: 8px; font-weight: 700; }
+        .detail-block strong { color: #0f172a; }
+
+        .finding-list { margin: 2px 0 0 0; padding-left: 18px; }
+        .finding-list li { margin-bottom: 6px; }
+        .finding-list li:last-child { margin-bottom: 0; }
+        .finding-list strong { color: #0f172a; font-weight: 600; }
+
+        .footnote-ref {
+            color: #64748b;
+            font-weight: 700;
+            font-size: 0.85em;
+            vertical-align: super;
+            margin-left: 2px;
+            text-decoration: none;
+        }
+        .footnote-ref:hover { color: #8b5cf6; }
+
+        .signatures { margin-top: 20px; padding: 16px 20px; background: #f1f5f9; border-radius: 8px; display: grid; gap: 8px; }
+        .signatures p { margin: 0; color: #475569; display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 0.95em; }
+        .signatures i { color: #8b5cf6; }
+
+        .clinical-note {
+            margin-top: 16px;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.88em;
+            color: #475569;
+            line-height: 1.5;
+        }
+        .clinical-note strong { color: #334155; }
+
+        .images-card .record-header {
+            margin-bottom: 16px;
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .gallery-grid.cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .gallery-grid a {
+            display: block;
+            text-decoration: none;
+        }
+
+        .gallery-item {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: zoom-in;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border: 2px solid transparent;
+            box-sizing: border-box;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 18px rgba(139, 92, 246, 0.35);
+            border-color: #8b5cf6;
+        }
+
+        /* Заоблени GLightbox копчиња (само Close, Prev, Next) */
+        .gbtn { background: rgba(15, 23, 42, 0.8) !important; border-radius: 25px !important; padding: 8px 18px !important; width: auto !important; height: auto !important; display: inline-flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: center !important; gap: 8px !important; color: white !important; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important; font-size: 14px !important; font-weight: 700 !important; white-space: nowrap !important; box-shadow: 0 4px 10px rgba(0,0,0,0.3) !important; opacity: 1 !important; border: 1px solid rgba(255,255,255,0.1) !important; }
+        .gbtn:hover { background: rgba(15, 23, 42, 1) !important; }
+        .gbtn svg { display: none !important; }
+        .gclose { top: 15px !important; right: 15px !important; }
+        .gnext { right: 15px !important; }
+        .gprev { left: 15px !important; }
+        .gslide-description { display: none !important; }
+
+        /* ----------------------------------------- */
+        /* МОБИЛНА АДАПТАЦИЈА                        */
+        /* ----------------------------------------- */
+        @media (max-width: 780px) {
+            body { padding: 14px; font-size: 15px; line-height: 1.48; }
+            .header { margin-bottom: 16px; }
+            .header h2 { font-size: 1.45em; }
+            .header-bar { margin-top: 7px; height: 28px; gap: 7px; }
+            .header-pill { height: 27px; min-width: 84px; padding: 0 12px; font-size: 0.8em; }
+            .timeline { gap: 14px; }
+            .timeline-item { padding: 16px; }
+            .record-header { flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; }
+            .title { font-size: 18px; }
+            .date { font-size: 11.5px; padding: 4px 10px; }
+            .general-findings p { font-size: 0.97em; }
+            .detail-block { padding: 12px 14px; font-size: 0.95em; }
+            .signatures { padding: 14px 16px; }
+            .signatures p { font-size: 0.94em; }
+            .gallery-grid, .gallery-grid.cols-2 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .gbtn { font-size: 12px !important; padding: 7px 14px !important; gap: 6px !important; border-radius: 20px !important; }
+            .gclose { top: 10px !important; right: 10px !important; }
+            .gnext { right: 6px !important; }
+            .gprev { left: 6px !important; }
+        }
+
+        /* ----------------------------------------- */
+        /* ПЕЧАТЕЊЕ (A4 PORTRAIT / LANDSCAPE ZOOM)   */
+        /* ----------------------------------------- */
+        @media print {
+            @page { size: A4 portrait; margin: 1cm; }
+            body {
+                background: white !important;
+                zoom: 100%;
+                margin: 0 !important;
+                padding: 0 !important;
+                color: #000 !important;
+                font-size: 14px !important;
+                line-height: 1.5 !important;
+            }
+
+            .header-bar, .title-badge, i.fas, i.far { display: none !important; }
+
+            .container { padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+            .header { margin-bottom: 18px !important; }
+            .header h2 { font-size: 28px !important; }
+
+            .timeline { gap: 0 !important; }
+            .timeline-item { box-shadow: none !important; padding: 0 !important; margin-bottom: 0 !important; border: none !important; border-radius: 0 !important; }
+
+            .record-header { margin-bottom: 14px !important; padding-bottom: 0 !important; border-bottom: none !important; }
+            .title { color: #000 !important; font-size: 20px !important; }
+            .date { padding: 0 !important; background: transparent !important; color: #000 !important; font-size: 12px !important; }
+
+            .general-findings p { margin-bottom: 8px !important; line-height: 1.4 !important; font-size: 13.5px !important; }
+            .detail-breakdown { margin-top: 14px !important; }
+            .detail-block { padding: 5px 0 5px 10px !important; margin-bottom: 8px !important; border-left: 2px solid #333 !important; background: transparent !important; border-radius: 0 !important; line-height: 1.4 !important; font-size: 13px !important; break-inside: avoid; }
+
+            .signatures { margin-top: 18px !important; padding: 0 !important; background: transparent !important; gap: 5px !important; break-inside: avoid; }
+            .signatures p { color: #000 !important; font-size: 13.5px !important; }
+
+            .clinical-note {
+                margin-top: 12px !important;
+                padding: 6px 10px !important;
+                background: transparent !important;
+                border: 1px dashed #666 !important;
+                color: #000 !important;
+                font-size: 12.5px !important;
+                break-inside: avoid;
+            }
+            .clinical-note strong { color: #000 !important; }
+
+            .images-card {
+                margin-top: 14px !important;
+                padding-top: 10px !important;
+                border-top: 1px solid #cbd5e1 !important;
+                break-inside: avoid;
+            }
+            .images-card.no-print-images { display: none !important; }
+            .images-card .record-header { margin-bottom: 8px !important; }
+            .images-card .title { font-size: 16px !important; color: #000 !important; }
+            .images-card .date { display: none !important; }
+
+            .gallery-grid, .gallery-grid.cols-2 {
+                display: grid !important;
+                grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important;
+                gap: 12px !important;
+                width: 100% !important;
+            }
+            .gallery-grid.print-8 {
+                grid-template-columns: repeat(4, 1fr) !important;
+            }
+            .gallery-grid a { display: none !important; }
+            .gallery-grid a.print-keep { display: block !important; width: 100% !important; }
+            .gallery-item {
+                width: 100% !important;
+                height: auto !important;
+                max-height: 220px !important;
+                aspect-ratio: auto !important;
+                object-fit: contain !important;
+                border-radius: 6px !important;
+                box-shadow: none !important;
+                border: 1px solid #94a3b8 !important;
+            }
+            .gallery-grid.print-8 .gallery-item {
+                max-height: 140px !important;
+            }
+
+            body.glightbox-open .container { display: none !important; }
+            body.glightbox-open .goverlay, body.glightbox-open .gbtn, body.glightbox-open .gslide-description { display: none !important; }
+            body.glightbox-open .glightbox-container,
+            body.glightbox-open .gcontainer,
+            body.glightbox-open .gslider,
+            body.glightbox-open .gslide.current,
+            body.glightbox-open .gslide.current .gslide-inner-content,
+            body.glightbox-open .gslide.current .ginner-container,
+            body.glightbox-open .gslide.current .gslide-media {
+                position: static !important;
+                transform: none !important;
+                width: 100% !important;
+                height: auto !important;
+                max-width: 100% !important;
+                max-height: none !important;
+                overflow: visible !important;
+                box-shadow: none !important;
+                background: transparent !important;
+            }
+            body.glightbox-open .gslide:not(.current) { display: none !important; }
+            body.glightbox-open .gslide.current img {
+                display: block !important;
+                width: auto !important;
+                max-width: 100% !important;
+                max-height: 18.5cm !important;
+                height: auto !important;
+                margin: 0 auto !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2><i class="fas fa-file-medical-alt"></i> Ultrasound</h2>
+        <div class="header-bar">
+            <a href="../../index.html" class="header-pill pill-back">
+                <i class="fas fa-arrow-circle-left"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <div class="timeline">
+        <div class="timeline-item type-scan">
+            <div class="record-header">
+                <div class="title-wrap">
+                    <span class="title-badge"><i class="fas fa-file-medical-alt"></i></span>
+                    <div class="title">Donor tendons</div>
+                </div>
+                <div class="date">21 May 2026</div>
+            </div>
+            <div class="general-findings">
+                <p><strong>Indication:</strong> Pre-operative ultrasound mapping of donor tendons and left hand flexor apparatus prior to Digit II flexor tendon grafting.</p>
+            </div>
+
+            <div class="detail-breakdown">
+                <div class="detail-block">
+                    <span class="block-title"><i class="fas fa-notes-medical"></i> Donor Tendons (Graft Availability)</span>
+                    <ul class="finding-list">
+                        <li><strong>Left plantaris tendon:</strong> Present; normal appearance.</li>
+                        <li><strong>Right plantaris tendon<a href="#clinical-note" class="footnote-ref" title="See subsequent surgical update below">*</a>:</strong> Present; normal appearance.</li>
+                        <li><strong>Right palmaris longus tendon:</strong> Present; normal appearance.</li>
+                        <li><strong>Left palmaris longus tendon<a href="#clinical-note" class="footnote-ref" title="See subsequent surgical update below">*</a>:</strong> Present; thickened and closely apposed (suspected adherence) to the flexor retinaculum within the scarred region.</li>
+                    </ul>
+                </div>
+
+                <div class="detail-block">
+                    <span class="block-title"><i class="fas fa-hand-pointer"></i> Digit III (Middle Finger) - Flexor Tendons</span>
+                    <ul class="finding-list">
+                      <li><strong>Wound level:</strong> Marked flexor tendon thinning with scar tissue encasement; individual FDS and FDP tendons cannot be differentiated.</li>
+                        <li><strong>Palmar segment:</strong> Poorly visualized due to scarring.</li>
+                        <li><strong>Digital segment:</strong> Appears normal.</li>
+                    </ul>
+                </div>
+
+                <div class="detail-block">
+                    <span class="block-title"><i class="fas fa-hand-pointer"></i> Digit IV (Ring Finger) - Flexor Tendons</span>
+                    <ul class="finding-list">
+                      <li><strong>Palmar region:</strong> Flexor tendons visualized; focal scar-related thinning at the distal palmar crease.</li>
+                        <li><strong>Tendon differentiation:</strong> Unable to determine whether thinning involves FDS or FDP.</li>
+                        <li><strong>Distal FDS insertion:</strong> Intact.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="signatures">
+                <p><i class="fas fa-user-md"></i> Dr. Gabriel Corcos, Specialist Radiologist</p>
+                <p><i class="fas fa-hospital"></i> Imagerie Médicale Léonard de Vinci – Centre Cortambert, Paris</p>
+            </div>
+
+            <div class="clinical-note" id="clinical-note">
+                <strong>* Subsequent update (30 Jun 2026, Surgery IV):</strong> Left palmaris longus tendon was harvested for the Digit II flexor tendon graft; right plantaris tendon ruptured during harvesting due to its thin, fragile nature. Remaining available donor tendons: left plantaris and right palmaris longus.
+            </div>
+        </div>
+
+        <div class="timeline-item type-scan images-card" id="imagesCard">
+            <div class="record-header">
+                <div class="title-wrap">
+                    <span class="title-badge"><i class="fas fa-notes-medical"></i></span>
+                    <div class="title">Samples</div>
+                </div>
+                <div class="date" id="imagesCountBadge"></div>
+            </div>
+
+            <div class="gallery-grid" id="auto-gallery"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/gh/mcstudios/glightbox/dist/js/glightbox.min.js"></script>
+<script>
+    const dicomUrl      = 'https://drive.google.com/file/d/1JEjjpF756RPysEw1XSOHCR84VBR6VV0E/view?usp=drive_link';
+    const galleryImages = [1, 2, 3, 4];
+    const printImages   = [1, 4];
+    const folderPath    = '';
+    const fileExtension = '.jpg';
+
+    const imagesCard       = document.getElementById('imagesCard');
+    const galleryContainer = document.getElementById('auto-gallery');
+    const imagesCountBadge = document.getElementById('imagesCountBadge');
+    const selectedImages   = galleryImages.slice(0, 8);
+
+    if (selectedImages.length === 0) {
+        imagesCard.style.display = 'none';
+    } else {
+        if (selectedImages.length <= 2) {
+            galleryContainer.classList.add('cols-2');
+        }
+
+        if (printImages.length === 0) {
+            imagesCard.classList.add('no-print-images');
+        } else if (printImages.length > 4) {
+            galleryContainer.classList.add('print-8');
+        }
+
+        imagesCountBadge.innerHTML = `<i class="far fa-images"></i> ${selectedImages.length}`;
+
+        let htmlContent = '';
+        selectedImages.forEach(num => {
+            const imagePath = folderPath + num + fileExtension;
+            const printClass = printImages.includes(num) ? ' print-keep' : '';
+            htmlContent += `<a href="${imagePath}" class="glightbox${printClass}"><img class="gallery-item" loading="lazy" src="${imagePath}" alt="Scan ${num}"></a>`;
+        });
+        galleryContainer.innerHTML = htmlContent;
+    }
+
+    const lightbox = GLightbox({ touchNavigation: true, loop: true, zoomable: true });
+
+    const gboxPrintStyle = document.createElement('style');
+    gboxPrintStyle.id = 'gbox-print-orientation';
+    document.head.appendChild(gboxPrintStyle);
+
+    function setLandscapePrint(isLandscape) {
+        gboxPrintStyle.textContent = isLandscape
+            ? '@media print { @page { size: A4 landscape; margin: 0.8cm; } }'
+            : '';
+    }
+
+    window.addEventListener('beforeprint', () => {
+        setLandscapePrint(document.body.classList.contains('glightbox-open'));
+    });
+
+    lightbox.on('open', () => {
+        setLandscapePrint(true);
+        setTimeout(() => {
+            const btnClose = document.querySelector('.gclose');
+            if (btnClose && !btnClose.classList.contains('modified')) {
+                btnClose.innerHTML = '<i class="fas fa-times"></i> <span>Close</span>';
+                btnClose.classList.add('gbtn', 'modified');
+            }
+            const btnNext = document.querySelector('.gnext');
+            if (btnNext && !btnNext.classList.contains('modified')) {
+                btnNext.innerHTML = '<span>Next</span> <i class="fas fa-chevron-right"></i>';
+                btnNext.classList.add('gbtn', 'modified');
+            }
+            const btnPrev = document.querySelector('.gprev');
+            if (btnPrev && !btnPrev.classList.contains('modified')) {
+                btnPrev.innerHTML = '<i class="fas fa-chevron-left"></i> <span>Prev</span>';
+                btnPrev.classList.add('gbtn', 'modified');
+            }            
+        }, 50);
+    });
+
+    lightbox.on('slide_changed', () => {
+        setLandscapePrint(true);
+    });
+
+    lightbox.on('close', () => {
+        setLandscapePrint(false);
+    });
+</script>
+</body>
+</html>
